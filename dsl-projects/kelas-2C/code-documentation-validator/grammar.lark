@@ -1,0 +1,20 @@
+start: check_block+
+
+check_block: "CHECK" TARGET requirement+ "END"
+
+TARGET: "CLASSES" | "METHODS"
+
+requirement: docstring_rule
+           | args_rule
+           | returns_rule
+           | yields_rule
+           | summary_rule
+
+docstring_rule: "REQUIRE" "DOCSTRING"
+args_rule:      "REQUIRE" "ARGS" "DOCUMENTED"
+returns_rule:   "REQUIRE" "RETURNS" "WHEN" "RETURNING" "VALUE"
+yields_rule:    "REQUIRE" "YIELDS" "WHEN" "GENERATOR"
+summary_rule:   "REQUIRE" "SUMMARY" "PUNCTUATION"
+
+%import common.WS
+%ignore WS

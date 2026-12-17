@@ -3,7 +3,7 @@
 ## 1. Identitas Proyek
 - Nama DSL: Code Documentation Validator DSL
 - Nama Kelompok: (diisi oleh anggota)
-- Anggota Kelompok: (diisi oleh anggota)
+- Anggota Kelompok: Muhammad Al Fatih, Muhammad Fadhil Arifin
 - Kelas: 2C
 - Topik DSL: Code Documentation Validator
 

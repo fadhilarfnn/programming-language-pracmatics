@@ -8,7 +8,7 @@
 - Topik DSL: Code Documentation Validator
 
 ## 2. Latar Belakang dan Tujuan
-Banyak kode Python yang ditulis oleh mahasiswa/pengembang tidak dilengkapi docstring yang lengkap dan terstruktur, sehingga sulit dipahami, dipelihara, dan diverifikasi apakah dokumentasi sudah memenuhi standar yang berlaku.
+Banyak kode Python pada awalnya tidak dilengkapi docstring yang lengkap dan terstruktur, sehingga sulit dipahami, dipelihara, dan diverifikasi apakah dokumentasi sudah memenuhi standar yang berlaku.
 
 Tujuan pengembangan DSL ini adalah membuat Domain-Specific Language (DSL) kecil yang dapat menulis aturan validasi dokumentasi untuk kode Python, kemudian mengevaluasi apakah class, method, parameter, dan return value sudah memiliki docstring serta bagian `Args:` / `Returns:` yang memadai sesuai standar.
 
@@ -22,9 +22,10 @@ Tujuan pengembangan DSL ini adalah membuat Domain-Specific Language (DSL) kecil 
   - K2: Parameter fungsi dijelaskan di bagian `Args:`; `self` tidak ditulis di `Args:` (3.8.3)
   - K3: Nilai kembalian dijelaskan di bagian `Returns:`; tidak wajib jika fungsi hanya mengembalikan `None` (3.8.3)
   - K4: Generator memakai `Yields:` sebagai pengganti `Returns:` (3.8.3)
+  - K5: Baris ringkasan diakhiri `.`, `?`, atau `!` (3.8.1)
 - Alasan pemilihan acuan:
   1. Google Python Style Guide 3.8 adalah standar yang telah disetujui dosen untuk topik ini, jelas, dan berfokus pada docstring yang dapat diperiksa secara otomatis.
-  2. Setiap ketentuan (K1–K4) memiliki struktur yang konsisten (string pertama, bagian `Args:`, bagian `Returns:`) sehingga mudah diterjemahkan menjadi aturan DSL yang dapat dievaluasi oleh program.
+  2. Setiap ketentuan (K1–K5) memiliki struktur yang konsisten (string pertama, bagian `Args:`, bagian `Returns:`) sehingga mudah diterjemahkan menjadi aturan DSL yang dapat dievaluasi oleh program.
   3. PEP 257 digunakan sebagai pendukung untuk konvensi penulisan docstring (format `"""`, ringkasan satu baris, dst.).
 
 ## 4. Rancangan DSL

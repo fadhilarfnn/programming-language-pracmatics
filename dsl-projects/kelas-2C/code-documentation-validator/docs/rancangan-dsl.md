@@ -46,7 +46,7 @@ Sumber yang dibuka dan divalidasi:
 | 1 | Google Python Style Guide | 3.8 Comments and Docstrings | https://google.github.io/styleguide/pyguide | (diisi) |
 | 2 | PEP 257 — Docstring Conventions | — | https://peps.python.org/pep-0257/ | (diisi) |
 
-### Ketentuan yang dipakai (K1–K4)
+### Ketentuan yang dipakai (K1–K5)
 
 | ID | Ketentuan di standar | Sumber (bagian dan link) | Jadi aturan DSL | Jadi pemeriksaan apa |
 |---|---|---|---|---|
@@ -54,11 +54,12 @@ Sumber yang dibuka dan divalidasi:
 | K2 | Parameter fungsi dijelaskan di bagian `Args:`; `self` tidak ditulis di `Args:`. | Google Python Style Guide 3.8.3 Functions and Methods (*Args:*); contoh `self` tidak muncul dalam daftar parameter yang didokumentasikan | `REQUIRE ARGS DOCUMENTED` | Setiap parameter (kecuali `self`) harus muncul di bagian `Args:` docstring |
 | K3 | Nilai kembalian dijelaskan di bagian `Returns:`; tidak wajib jika fungsi hanya mengembalikan `None`. | Google Python Style Guide 3.8.3 Functions and Methods (*Returns:*) | `REQUIRE RETURNS WHEN RETURNING VALUE` | Jika fungsi mengembalikan nilai (bukan `None`), docstring harus punya bagian `Returns:` |
 | K4 | Generator memakai `Yields:` sebagai pengganti `Returns:`. | Google Python Style Guide 3.8.3 Functions and Methods (*Returns:* / *Yields:*) | (rencana ke depan) `REQUIRE YIELDS WHEN GENERATOR` | Jika fungsi adalah generator, docstring harus punya bagian `Yields:` |
+| K5 | Baris ringkasan diakhiri `.`, `?`, atau `!`. | Google Python Style Guide 3.8.1 Docstrings (format ringkasan) | `REQUIRE SUMMARY PUNCTUATION` | Cek karakter terakhir baris pertama (summary) harus salah satu `.`, `?`, atau `!` |
 
 ### Alasan pemilihan standar
 
 1. **Google Python Style Guide 3.8** adalah standar yang telah disetujui dosen untuk topik ini, jelas, dan berfokus pada docstring yang dapat diperiksa secara otomatis.
-2. Setiap ketentuan (K1–K4) memiliki struktur yang konsisten (string pertama, bagian `Args:`, bagian `Returns:`) sehingga mudah diterjemahkan menjadi aturan DSL yang dapat dievaluasi oleh program.
+2. Setiap ketentuan (K1–K5) memiliki struktur yang konsisten (string pertama, bagian `Args:`, bagian `Returns:`, dan tanda baca di baris ringkasan) sehingga mudah diterjemahkan menjadi aturan DSL yang dapat dievaluasi oleh program.
 3. PEP 257 digunakan sebagai pendukung untuk konvensi penulisan docstring (format `"""`, ringkasan satu baris, dst.).
 
 ---
@@ -137,6 +138,7 @@ END
     {"type": "require_docstring", "target": "method"},
     {"type": "require_args_documented", "target": "method"},
     {"type": "require_returns_when_returning_value", "target": "method"},
+    {"type": "require_summary_punctuation", "target": "method"},
 ]
 ```
 
@@ -153,7 +155,7 @@ END
 | No | Tanggal | Keputusan | Alasan | Disepakati oleh |
 |---|---|---|---|---|
 | D1 | | Pembagian peran A dan B | | |
-| D2 | | Ketentuan standar yang dipakai (K1–K4) | | |
+| D2 | | Ketentuan standar yang dipakai (K1–K5) | | |
 | D3 | | Bentuk kalimat DSL (sintaks aturan) | | |
 | D4 | | Format `program_info` | | |
 | D5 | | Format `rules` | | |

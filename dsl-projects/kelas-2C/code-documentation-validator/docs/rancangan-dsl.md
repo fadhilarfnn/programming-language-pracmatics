@@ -1,193 +1,130 @@
 # Rancangan DSL — Code Documentation Validator
 
-Dokumen ini berisi rancangan, standar acuan, grammar, rules, kontrak data, semantic analysis, decision log, dan tracker progres untuk proyek **Code Documentation Validator DSL** (kelompok 2C).
+Dokumen ini menjelaskan rancangan teknis **Code Documentation Validator DSL**, mulai dari standar acuan, sintaks dan grammar, rancangan *semantic analysis*, hingga keputusan desain dan keterbatasannya.
 
 ---
 
-## 1. Identitas dan Peran
+## 1. Gambaran Umum
 
-| Item | Isi |
-|---|---|
-| Nama kelompok | (diisi oleh anggota) |
-| Kelas | 2C |
-| Anggota 1 (peran A: DSL) | (nama, NIM, GitHub) |
-| Anggota 2 (peran B: analisis kode) | (nama, NIM, GitHub) |
-| Pemilik fork | (diisi) |
-| Kanal komunikasi | (diisi) |
-| Jadwal sinkronisasi rutin | (diisi) |
-| Tenggat evaluasi kemajuan | (tanyakan ke dosen) |
-| Tenggat pengumpulan akhir | (tanyakan ke dosen) |
+- **Tujuan:** Menyediakan DSL deklaratif untuk mendefinisikan aturan validasi kelengkapan dan format docstring pada kode sumber Python.
+- **Bahasa yang diperiksa:** Python.
+- **Standar acuan:**
+  - **Google Python Style Guide, bagian 3.8 (*Comments and Docstrings*)** — standar utama.
+  - **PEP 257 (*Docstring Conventions*)** — standar pendukung.
 
 ---
 
-## 2. Latar Belakang dan Tujuan (Orang B)
+## 2. Penelusuran Standar Acuan (K1–K5)
 
-### Masalah
-Banyak kode Python yang ditulis oleh mahasiswa/pengembang tidak dilengkapi docstring yang lengkap dan terstruktur, sehingga sulit dipahami, dipelihara, dan diverifikasi apakah dokumentasi sudah memenuhi standar yang berlaku.
-
-### Tujuan pengembangan DSL
-Membuat Domain-Specific Language (DSL) kecil yang dapat menulis aturan validasi dokumentasi untuk kode Python, kemudian mengevaluasi apakah class, method, parameter, dan return value sudah memiliki docstring serta bagian `Args:` / `Returns:` yang memadai sesuai standar.
-
-### Bahasa yang diperiksa
-Python
-
-### Standar acuan
-- **Google Python Style Guide, bagian 3.8 (Comments and Docstrings)** — sebagai standar utama
-- **PEP 257 (Docstring Conventions)** — sebagai pendukung
-
----
-
-## 3. Standar Acuan (Orang B, review Orang A)
-
-Sumber yang dibuka dan divalidasi:
-
-| No | Sumber | Bagian | Link | Tanggal akses |
+| ID | Ketentuan di standar | Sumber | Aturan DSL | Pemeriksaan yang dilakukan |
 |---|---|---|---|---|
-| 1 | Google Python Style Guide | 3.8 Comments and Docstrings | https://google.github.io/styleguide/pyguide | (diisi) |
-| 2 | PEP 257 — Docstring Conventions | — | https://peps.python.org/pep-0257/ | (diisi) |
+| K1 | `class` dan `function`/`method` publik (atau fungsi non-trivial/berlogika tidak jelas) memiliki docstring sebagai string literal pertama pada body. | Google Python Style Guide 3.8.1, 3.8.3, 3.8.4 | `REQUIRE DOCSTRING` | Elemen target harus memiliki docstring (string literal pertama pada body). |
+| K2 | Tiap parameter fungsi (tanpa `self`/`cls`, mengikuti contoh standar `SampleClass.__init__`) dijelaskan di bagian `Args:`. | Google Python Style Guide 3.8.3 (*Args:*) | `REQUIRE ARGS DOCUMENTED` | Setiap parameter di kode (kecuali `self`/`cls`) harus muncul pada bagian `Args:`. |
+| K3 | Nilai kembalian dijelaskan di bagian `Returns:`; tidak wajib jika fungsi hanya mengembalikan `None`. | Google Python Style Guide 3.8.3 (*Returns:*) | `REQUIRE RETURNS WHEN RETURNING VALUE` | Jika fungsi mengembalikan nilai non-`None`, docstring harus memiliki bagian `Returns:`. |
+| K4 | Generator memakai `Yields:` sebagai pengganti `Returns:`. | Google Python Style Guide 3.8.3 (*Yields:*) | `REQUIRE YIELDS WHEN GENERATOR` | Jika fungsi adalah generator (`yield`), docstring harus memiliki bagian `Yields:`. |
+| K5a | Baris ringkasan (*summary line*) diakhiri tanda baca `.`, `?`, atau `!`. | Google Python Style Guide 3.8.1 | `REQUIRE SUMMARY PUNCTUATION` | Karakter terakhir baris pertama docstring harus berupa `.`, `?`, atau `!`. |
+| K5b | Baris ringkasan berupa satu baris fisik maksimal 80 karakter. | Google Python Style Guide 3.8.1 | `REQUIRE SUMMARY MAX LENGTH 80` | Panjang karakter baris pertama docstring `<=` angka batas (default `80`). |
+| K5c | Jika docstring berlanjut, baris ringkasan diikuti satu baris kosong. | Google Python Style Guide 3.8.1 | `REQUIRE BLANK LINE AFTER SUMMARY` | Baris kedua docstring harus kosong apabila docstring terdiri dari lebih dari satu baris. |
 
-### Ketentuan yang dipakai (K1–K5)
-
-| ID | Ketentuan di standar | Sumber (bagian dan link) | Jadi aturan DSL | Jadi pemeriksaan apa |
-|---|---|---|---|---|
-| K1 | Docstring adalah string pertama di package, module, class, atau function. | Google Python Style Guide 3.8.1 Docstrings; 3.8.2 Modules; 3.8.3 Functions and Methods; 3.8.4 Classes | `REQUIRE DOCSTRING` | Elemen target harus memiliki docstring (string pertama di dalam body) |
-| K2 | Parameter fungsi dijelaskan di bagian `Args:`; `self` tidak ditulis di `Args:`. | Google Python Style Guide 3.8.3 Functions and Methods (*Args:*); contoh `self` tidak muncul dalam daftar parameter yang didokumentasikan | `REQUIRE ARGS DOCUMENTED` | Setiap parameter (kecuali `self`) harus muncul di bagian `Args:` docstring |
-| K3 | Nilai kembalian dijelaskan di bagian `Returns:`; tidak wajib jika fungsi hanya mengembalikan `None`. | Google Python Style Guide 3.8.3 Functions and Methods (*Returns:*) | `REQUIRE RETURNS WHEN RETURNING VALUE` | Jika fungsi mengembalikan nilai (bukan `None`), docstring harus punya bagian `Returns:` |
-| K4 | Generator memakai `Yields:` sebagai pengganti `Returns:`. | Google Python Style Guide 3.8.3 Functions and Methods (*Returns:* / *Yields:*) | (rencana ke depan) `REQUIRE YIELDS WHEN GENERATOR` | Jika fungsi adalah generator, docstring harus punya bagian `Yields:` |
-| K5 | Baris ringkasan diakhiri `.`, `?`, atau `!`. | Google Python Style Guide 3.8.1 Docstrings (format ringkasan) | `REQUIRE SUMMARY PUNCTUATION` | Cek karakter terakhir baris pertama (summary) harus salah satu `.`, `?`, atau `!` |
-
-### Alasan pemilihan standar
-
-1. **Google Python Style Guide 3.8** adalah standar yang telah disetujui dosen untuk topik ini, jelas, dan berfokus pada docstring yang dapat diperiksa secara otomatis.
-2. Setiap ketentuan (K1–K5) memiliki struktur yang konsisten (string pertama, bagian `Args:`, bagian `Returns:`, dan tanda baca di baris ringkasan) sehingga mudah diterjemahkan menjadi aturan DSL yang dapat dievaluasi oleh program.
-3. PEP 257 digunakan sebagai pendukung untuk konvensi penulisan docstring (format `"""`, ringkasan satu baris, dst.).
+### Catatan Cakupan Standar
+- Bagian 3.8.3 memperbolehkan penghilangan `Args:`/`Returns:` untuk fungsi sederhana yang cukup dijelaskan dengan docstring satu baris. Pada DSL ini, aturan bersifat pilihan pengguna (*opt-in*): suatu aturan hanya diperiksa apabila klausa `REQUIRE`-nya dituliskan di file `.dsl`.
+- Ketentuan pada 3.8.1 mengenai penyelarasan indentasi teks lanjutan dengan tanda kutip pembuka berada di luar ruang lingkup versi ini dan dicatat sebagai keterbatasan.
 
 ---
 
-## 4. Rancangan DSL (draft, dikembangkan bersama Orang A)
+## 3. Rancangan Sintaks dan Grammar
 
 ### Karakteristik
-- Bahasa kecil (DSL) untuk menulis aturan pemeriksaan dokumentasi kode Python.
-- Setiap blok diawali dengan `CHECK <TARGET>` dan diakhiri dengan `END`.
-- Di dalam blok terdapat satu atau lebih `REQUIRE <RULE>`.
+- **Deklaratif dan *case-sensitive*:** pengguna menuliskan target dan aturan yang diinginkan tanpa mengubah kode program validator.
+- Setiap blok aturan diawali dengan `CHECK <TARGET>` dan diakhiri dengan `END`.
+- Di dalam satu blok terdapat satu atau lebih klausa `REQUIRE ...`.
 
-### Ruang lingkup target (D6)
-- `CLASSES` — semua class
-- `METHODS` — semua method dalam class
-- `FUNCTIONS` — semua fungsi di luar class
+### Ruang Lingkup Target
+- `CLASSES` — seluruh definisi `class`.
+- `FUNCTIONS` — seluruh definisi `def` (mencakup *method* di dalam class, *function* di luar class, generator, dan *property*), mengikuti definisi *function* pada Google Python Style Guide bagian 3.8.3.
 
-### Bentuk kalimat DSL awal (D3)
+### Contoh Aturan DSL (`rules/google-docstring.dsl`)
 
-```
+```text
 CHECK CLASSES
     REQUIRE DOCSTRING
+    REQUIRE SUMMARY PUNCTUATION
+    REQUIRE SUMMARY MAX LENGTH 80
+    REQUIRE BLANK LINE AFTER SUMMARY
 END
 
-CHECK METHODS
+CHECK FUNCTIONS
     REQUIRE DOCSTRING
     REQUIRE ARGS DOCUMENTED
     REQUIRE RETURNS WHEN RETURNING VALUE
+    REQUIRE YIELDS WHEN GENERATOR
+    REQUIRE SUMMARY PUNCTUATION
+    REQUIRE SUMMARY MAX LENGTH 80
+    REQUIRE BLANK LINE AFTER SUMMARY
 END
 ```
 
-### Rencana semantic analysis (minimal 2 pemeriksaan)
-1. Aturan `ARGS DOCUMENTED` tidak valid untuk target `CLASSES` (class tidak memiliki parameter fungsi yang perlu didokumentasikan di `Args:`).
-2. Blok `CHECK` yang sama tidak boleh duplikat dalam satu file `.dsl`.
-3. Aturan `RETURNS WHEN RETURNING VALUE` hanya bermakna untuk target `METHODS` dan `FUNCTIONS`, bukan `CLASSES`.
+### Definisi Grammar Lark (`grammar.lark`)
 
----
+```lark
+start: check_block+
 
-## 5. Kontrak Data (D4 dan D5)
+check_block: "CHECK" TARGET requirement+ "END"
 
-### Format `program_info` (keluaran extractor, Orang B)
+TARGET: "CLASSES" | "FUNCTIONS"
 
-```python
-[
-    {
-        "kind": "class",            # "class" | "function" | "method"
-        "name": "Persegi",
-        "line": 3,
-        "has_docstring": True,
-        "params": [],               # untuk class: kosong
-        "documented_params": [],
-        "returns_value": False,     # apakah ada 'return <nilai>' di body
-        "has_returns_section": False,
-        "is_generator": False,
-        "has_yields_section": False,
-    },
-    {
-        "kind": "method",
-        "name": "hitung_luas",
-        "line": 7,
-        "has_docstring": True,
-        "params": ["panjang", "lebar"],   # tanpa 'self'
-        "documented_params": ["panjang"],
-        "returns_value": True,
-        "has_returns_section": False,
-        "is_generator": False,
-        "has_yields_section": False,
-    },
-]
+requirement: docstring_rule
+           | args_rule
+           | returns_rule
+           | yields_rule
+           | summary_punct_rule
+           | summary_length_rule
+           | summary_blank_rule
+
+docstring_rule:      "REQUIRE" "DOCSTRING"
+args_rule:           "REQUIRE" "ARGS" "DOCUMENTED"
+returns_rule:        "REQUIRE" "RETURNS" "WHEN" "RETURNING" "VALUE"
+yields_rule:         "REQUIRE" "YIELDS" "WHEN" "GENERATOR"
+summary_punct_rule:  "REQUIRE" "SUMMARY" "PUNCTUATION"
+summary_length_rule: "REQUIRE" "SUMMARY" "MAX" "LENGTH" NUMBER
+summary_blank_rule:  "REQUIRE" "BLANK" "LINE" "AFTER" "SUMMARY"
+
+NUMBER: /[0-9]+/
+
+%import common.WS
+%ignore WS
 ```
 
-### Format `rules` (keluaran interpreter, Orang A)
+---
 
-```python
-[
-    {"type": "require_docstring", "target": "class"},
-    {"type": "require_docstring", "target": "method"},
-    {"type": "require_args_documented", "target": "method"},
-    {"type": "require_returns_when_returning_value", "target": "method"},
-    {"type": "require_summary_punctuation", "target": "method"},
-]
-```
+## 4. Analisis Semantik (Semantic Analysis)
 
-### Aturan kontrak
-- Nama field persis sama di kedua sisi (huruf kecil, garis bawah).
-- Perubahan kontrak harus diumumkan di chat dan dicatat di Decision Log sebelum kode diubah.
-- `self`/`cls` tidak dihitung sebagai parameter yang harus didokumentasikan.
-- Apakah function di luar class dianggap target, diputuskan bersama (D6).
+Grammar Lark hanya memeriksa bentuk sintaks. Pemeriksaan makna berikut dirancang untuk diterapkan setelah proses *parsing*:
+
+1. **Kesesuaian aturan terhadap target:** aturan khusus fungsi (`REQUIRE ARGS DOCUMENTED`, `REQUIRE RETURNS WHEN RETURNING VALUE`, dan `REQUIRE YIELDS WHEN GENERATOR`) ditolak apabila ditulis di dalam blok `CHECK CLASSES`, karena `class` tidak memiliki daftar parameter fungsi, `return`, maupun `yield`.
+2. **Keunikan blok target:** blok `CHECK <TARGET>` untuk target yang sama (`CLASSES` atau `FUNCTIONS`) tidak boleh muncul lebih dari satu kali dalam satu file `.dsl`.
+3. **Validitas nilai parameter panjang:** nilai `NUMBER` pada `REQUIRE SUMMARY MAX LENGTH <N>` harus lebih besar dari `0`.
+4. **Duplikasi aturan dalam satu blok:** aturan yang sama tidak boleh diduplikasi di dalam satu blok `CHECK` (ditolak atau diberi peringatan agar tidak menghasilkan pelanggaran ganda).
 
 ---
 
-## 6. Decision Log (D1–D12)
+## 5. Keputusan Desain dan Keterbatasan
 
-| No | Tanggal | Keputusan | Alasan | Disepakati oleh |
-|---|---|---|---|---|
-| D1 | | Pembagian peran A dan B | | |
-| D2 | | Ketentuan standar yang dipakai (K1–K5) | | |
-| D3 | | Bentuk kalimat DSL (sintaks aturan) | | |
-| D4 | | Format `program_info` | | |
-| D5 | | Format `rules` | | |
-| D6 | | Target yang diperiksa | | |
-| D7 | | Kasus khusus (`__init__`, private, `*args`, `**kwargs`, `None`) | | |
-| D8 | | Bentuk laporan | | |
-| D9 | | Nomor baris di laporan | | |
-| D10 | | Daftar test case minimal | | |
-| D11 | | Fork yang dipakai | | |
-| D12 | | Pembuat Pull Request | | |
+### Keputusan Desain Teknis
+- **Target `CLASSES` dan `FUNCTIONS`:** tidak menggunakan target `METHODS` terpisah, melainkan mengikuti Google Python Style Guide 3.8.3 yang mendefinisikan *function* mencakup *method*, *function*, *generator*, dan *property*.
+- **K5 sebagai paket 3 aturan baris ringkasan:** merujuk Google Python Style Guide 3.8.1, pemeriksaan ringkasan dibagi menjadi tanda baca akhir (`PUNCTUATION`), panjang maksimal yang dapat dikonfigurasi (`MAX LENGTH <N>`), dan baris kosong setelah ringkasan (`BLANK LINE AFTER SUMMARY`).
+- **Aturan bersifat *opt-in*:** validator hanya menegakkan aturan yang dituliskan di dalam file `.dsl`, sehingga pengguna dapat menyesuaikan tingkat keketatan pemeriksaan.
+
+### Keterbatasan Versi Ini
+- Penyelarasan indentasi teks lanjutan terhadap tanda kutip pembuka docstring (3.8.1) belum diperiksa.
+- Dokumentasi tingkat *package*/*module* (3.8.2), bagian `Raises:`/`Attributes:` (3.8.3–3.8.4), pengecualian `@override` (3.8.3.1), serta kualitas bahasa/tata bahasa kalimat docstring (3.8.6) tidak dicakup pada versi ini.
 
 ---
 
-## 7. Tracker Progres
-
-| Tahap | Penanggung jawab | Status | Tanggal selesai | Bukti (link commit) |
-|---|---|---|---|---|
-| 0. Persiapan | Berdua | belum | | |
-| 1. Standar acuan | B (review A) | proses | | |
-| 2. Rancangan dan grammar | A (review B) | belum | | |
-| 3. Implementasi terpisah | A dan B | belum | | |
-| 4. Integrasi | Berdua | belum | | |
-| 5. Pengujian | Berdua | belum | | |
-| 6. Finalisasi dan PR | Berdua | belum | | |
-
----
-
-## 8. Referensi
+## 6. Referensi
 
 | No | Sumber | Link | Tanggal akses |
 |---|---|---|---|
-| 1 | Google Python Style Guide, bagian 3.8 | https://google.github.io/styleguide/pyguide | |
-| 2 | PEP 257, Docstring Conventions | https://peps.python.org/pep-0257/ | |
-| 3 | Dokumentasi Lark | (isi) | |
-| 4 | Dokumentasi py-tree-sitter dan tree-sitter-python | (isi) | |
+| 1 | Google Python Style Guide, bagian 3.8 | https://google.github.io/styleguide/pyguide | 17 Desember 2026 |
+| 2 | PEP 257, Docstring Conventions | https://peps.python.org/pep-0257/ | 17 Desember 2026 |
+| 3 | Dokumentasi Lark Parser | https://lark-parser.readthedocs.io/ | — |
